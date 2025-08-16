@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sekundomer</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="shortcut icon" href="logo/stopwatch-logo-for-quick-time-icon-and-fast-vector-32507695.webp" type="image/x-icon">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+        }
+        .timer-display {
+            font-family: 'Courier New', monospace;
+            text-shadow: 0 0 20px rgba(59, 130, 246, 0.5);
+        }
+        .pulse-animation {
+            animation: pulse 1s infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+    </style>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-blue-900 via-purple-900 to-indigo-900 flex items-center justify-center p-4">
+    <div class="bg-white/10 backdrop-blur-lg rounded-3xl p-8 shadow-2xl border border-white/20 max-w-md w-full">
+        <h1 class="text-3xl font-bold text-white text-center mb-8">⏱️ Sekundomer</h1>
+        
+
+        <div class="bg-black/30 rounded-2xl p-6 mb-8 text-center">
+            <div id="display" class="timer-display text-6xl font-bold text-blue-300 mb-2">00:00:00</div>
+            <div id="milliseconds" class="timer-display text-2xl text-blue-400">000</div>
+        </div>
+        
+
+        <div class="flex gap-4 justify-center mb-6">
+            <button id="startBtn" class="bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg">
+                ▶️ Boshlash
+            </button>
+            <button id="stopBtn" class="bg-red-500 hover:bg-red-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg">
+                ⏸️ To'xtatish
+            </button>
+            <button id="resetBtn" class="bg-gray-500 hover:bg-gray-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg">
+                🔄 Qaytarish
+            </button>
+        </div>
+        
+
+        <div id="lapSection" class="hidden">
+            <div class="flex justify-between items-center mb-4">
+                <h3 class="text-lg font-semibold text-white">Oraliq vaqtlar:</h3>
+                <button id="lapBtn" class="bg-yellow-500 hover:bg-yellow-600 text-white font-medium py-2 px-4 rounded-lg transition-all duration-200">
+                    📝 Belgilash
+                </button>
+            </div>
+            <div id="lapTimes" class="bg-black/20 rounded-xl p-4 max-h-40 overflow-y-auto">
+
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let startTime = 0;
+        let elapsedTime = 0;
+        let timerInterval = null;
+        let isRunning = false;
+        let lapCount = 0;
+
+        const display = document.getElementById('display');
+        const millisecondsDisplay = document.getElementById('milliseconds');
+        const startBtn = document.getElementById('startBtn');
+        const stopBtn = document.getElementById('stopBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const lapBtn = document.getElementById('lapBtn');
+        const lapSection = document.getElementById('lapSection');
+        const lapTimes = document.getElementById('lapTimes');
+
+        function formatTime(ms) {
+            const totalSeconds = Math.floor(ms / 1000);
+            const minutes = Math.floor(totalSeconds / 60);
+            const seconds = totalSeconds % 60;
+            const milliseconds = ms % 1000;
+
+            const formattedMinutes = minutes.toString().padStart(2, '0');
+            const formattedSeconds = seconds.toString().padStart(2, '0');
+            const formattedMilliseconds = milliseconds.toString().padStart(3, '0');
+
+            return {
+                time: `${formattedMinutes}:${formattedSeconds}`,
+                ms: formattedMilliseconds
+            };
+        }
+
+        function updateDisplay() {
+            const currentTime = Date.now();
+            elapsedTime = currentTime - startTime;
+            const formatted = formatTime(elapsedTime);
+            display.textContent = `00:${formatted.time}`;
+            millisecondsDisplay.textContent = formatted.ms;
+        }
+
+        function start() {
+            if (!isRunning) {
+                startTime = Date.now() - elapsedTime;
+                timerInterval = setInterval(updateDisplay, 10);
+                isRunning = true;
+                
+                startBtn.textContent = '⏸️ Pauza';
+                startBtn.className = 'bg-yellow-500 hover:bg-yellow-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg';
+                
+                display.classList.add('pulse-animation');
+                lapSection.classList.remove('hidden');
+            } else {
+                pause();
+            }
+        }
+
+        function pause() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            
+            startBtn.textContent = '▶️ Davom etish';
+            startBtn.className = 'bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg';
+            
+            display.classList.remove('pulse-animation');
+        }
+
+        function stop() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            
+            startBtn.textContent = '▶️ Boshlash';
+            startBtn.className = 'bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg';
+            
+            display.classList.remove('pulse-animation');
+        }
+
+        function reset() {
+            clearInterval(timerInterval);
+            isRunning = false;
+            elapsedTime = 0;
+            lapCount = 0;
+            
+            display.textContent = '00:00:00';
+            millisecondsDisplay.textContent = '000';
+            
+            startBtn.textContent = '▶️ Boshlash';
+            startBtn.className = 'bg-green-500 hover:bg-green-600 text-white font-semibold py-3 px-6 rounded-xl transition-all duration-200 transform hover:scale-105 shadow-lg';
+            
+            display.classList.remove('pulse-animation');
+            lapSection.classList.add('hidden');
+            lapTimes.innerHTML = '';
+        }
+
+        function addLap() {
+            if (isRunning) {
+                lapCount++;
+                const formatted = formatTime(elapsedTime);
+                const lapElement = document.createElement('div');
+                lapElement.className = 'flex justify-between items-center py-2 px-3 bg-white/10 rounded-lg mb-2 text-white';
+                lapElement.innerHTML = `
+                    <span class="font-medium">${lapCount}-oraliq</span>
+                    <span class="font-mono">00:${formatted.time}:${formatted.ms}</span>
+                `;
+                lapTimes.insertBefore(lapElement, lapTimes.firstChild);
+            }
+        }
+
+        startBtn.addEventListener('click', start);
+        stopBtn.addEventListener('click', stop);
+        resetBtn.addEventListener('click', reset);
+        lapBtn.addEventListener('click', addLap);
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                start();
+            } else if (e.code === 'KeyS') {
+                stop();
+            } else if (e.code === 'KeyR') {
+                reset();
+            } else if (e.code === 'KeyL') {
+                addLap();
+            }
+        });
+    </script>
+<script>(function(){function c(){var b=a.contentDocument||a.contentWindow.document;if(b){var d=b.createElement('script');d.innerHTML="window.__CF$cv$params={r:'96fe11a345c61f50',t:'MTc1NTMxNzI4OS4wMDAwMDA='};var a=document.createElement('script');a.nonce='';a.src='/cdn-cgi/challenge-platform/scripts/jsd/main.js';document.getElementsByTagName('head')[0].appendChild(a);";b.getElementsByTagName('head')[0].appendChild(d)}}if(document.body){var a=document.createElement('iframe');a.height=1;a.width=1;a.style.position='absolute';a.style.top=0;a.style.left=0;a.style.border='none';a.style.visibility='hidden';document.body.appendChild(a);if('loading'!==document.readyState)c();else if(window.addEventListener)document.addEventListener('DOMContentLoaded',c);else{var e=document.onreadystatechange||function(){};document.onreadystatechange=function(b){e(b);'loading'!==document.readyState&&(document.onreadystatechange=e,c())}}}})();</script></body>
+</html>
